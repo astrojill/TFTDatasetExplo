@@ -10,7 +10,7 @@ md("""
 # TFT Placement Predictor
 ### Projet Fil Rouge Data Mining B3 (2025-2026)
 
-**Groupe :** Talulah · Kevin Nguyen · Philippe Peng · Rémi Paillaud-Iwabuchi
+**Groupe :** Talulah Charles · Kevin Nguyen · Philippe Peng · Rémi Paillaud-Iwabuchi
 
 **Question métier :** chez les meilleurs joueurs de Teamfight Tactics (Challenger, Grandmaster, Master ; serveurs EUW et NA), quels éléments du plateau final expliquent la **place finale (1 à 8)** d'un joueur ?
 

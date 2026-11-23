@@ -1,7 +1,7 @@
 # Fiche Projet 1 : Lancement & Cadrage
 
 **Module :** Data Mining B3 (2025-2026)
-**Groupe :** Talulah · Kevin Nguyen · Philippe Peng · Rémi Paillaud-Iwabuchi
+**Groupe :** Talulah Charles · Kevin Nguyen · Philippe Peng · Rémi Paillaud-Iwabuchi
 
 ---
 
