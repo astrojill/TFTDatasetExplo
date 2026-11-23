@@ -13,7 +13,8 @@
 
 - **Source :** API publique de Riot Games (TFT-MATCH-V1 et TFT-LEAGUE-V1) : <https://developer.riotgames.com/apis>
 - **Collecte :** parties classées (queue 1100) des joueurs **Grandmaster et Challenger** des serveurs **EUW et NA** sur les dernières 24 h, puis des joueurs **Master** dans un second temps.
-- **Fichier de travail :** `tft_dataset_clean.csv`, où chaque ligne correspond à un joueur dans une partie (8 lignes par partie). Pour respecter la limite de **50 000 lignes**, nous tirons au hasard jusqu'à **6 250 parties complètes**, en gardant toujours les 8 joueurs d'une même partie. Les données brutes complètes sont conservées à part dans `tft_dataset_participants.csv` et `data/raw/`.
+- **Fichier de travail :** `tft_dataset_clean.csv`, où chaque ligne correspond à un joueur dans une partie (8 lignes par partie). Il contient **4 182 parties classées, soit 33 456 lignes et 115 colonnes** (19 336 lignes EUW et 14 120 NA, parties jouées entre le 11/11/2026 à 00h34 et le 12/11/2026 à 00h34, heure de Paris). Le fichier est sous la limite de **50 000 lignes**. Si nous ajoutons des données plus tard, le script tirera au hasard jusqu'à 6 250 parties complètes, en gardant toujours les 8 joueurs d'une même partie.
+- **Répartition des rangs :** 1 116 lignes Challenger, 3 324 Grandmaster, 18 543 Master et 10 473 adversaires dont le rang est inférieur à Master ou inconnu. Les données brutes complètes sont conservées à part dans `tft_dataset_participants.csv` et `data/raw/`.
 - **Scripts :** `fetch_matches.py` (collecte via l'API) et `build_dataset.py` (mise à plat en tableau et nettoyage).
 
 ### Nettoyage appliqué au fichier de travail
@@ -51,3 +52,18 @@ Nous cherchons à **comprendre et prédire la place finale d'un joueur (de 1 à 
 2. **Random Forest Regressor** et **Gradient Boosting** (XGBoost ou LightGBM), comparés sur la **MAE**, la **RMSE** et le **R²**.
 
 En complément, nous ferons du **clustering** (K-Means sur les colonnes unités/traits) pour retrouver automatiquement les grandes compositions jouées (« méta ») et comparer leur place moyenne.
+
+---
+
+## Contenu du dépôt
+
+| Fichier | Rôle |
+|---|---|
+| `Dataset/tft_dataset_clean.csv` | Le fichier de travail : 33 456 lignes, 115 colonnes, identifiants anonymisés. |
+| `TFT_Data_Mining.ipynb` | Notebook complet : Phase II (exploration, nettoyage, séparation 70/30), Phase III (modélisation et évaluation), clustering, conclusion. |
+| `datasetexplo.ipynb` | Première exploration du dataset. |
+| `fetch_matches.py` | Collecte des parties via l'API Riot (clé dans un fichier `.env`, non versionné). |
+| `build_dataset.py` | Transforme les parties brutes en tableau et produit le fichier nettoyé. |
+| `make_notebook.py` | Régénère `TFT_Data_Mining.ipynb`. |
+
+Les données brutes (`data/`) et les fichiers complets non anonymisés ne sont pas publiés dans le dépôt.
