@@ -272,6 +272,17 @@ ax.set_xlabel("place prédite"); ax.set_ylabel("place réelle")
 ax.set_title(f"Matrice de confusion des places : {best}")
 plt.tight_layout(); plt.show()
 """)
+md("### Quelles places sont les plus difficiles à prédire ?")
+code("""
+par_place = pd.DataFrame({
+    "place exacte trouvée": cm.diagonal() / cm.sum(axis=1),
+    "à 1 place près": [cm[i, max(i - 1, 0):i + 2].sum() / cm[i].sum() for i in range(8)],
+}, index=pd.Index(range(1, 9), name="place réelle")).round(3)
+par_place
+""")
+md("""
+**Les extrêmes sont faciles, le milieu est difficile.** Le modèle trouve la 1re place (62 %) et la 8e place (65 %) bien plus souvent que les places 3 à 6 (33 à 37 %). C'est logique : un plateau très fort ou très faible se reconnaît, alors que les plateaux moyens se ressemblent. Mais même au milieu, le modèle se trompe rarement de plus d'une place (71 à 78 % des cas à une place près).
+""")
 
 md("""
 ### Test sans les variables liées à la durée de survie
@@ -325,6 +336,19 @@ plt.xlabel("K"); plt.ylabel("inertie"); plt.title("Méthode du coude")
 plt.tight_layout(); plt.show()
 print({k: round(i) for k, i in zip(ks, inertias)})
 """)
+md("""
+La courbe du coude descend régulièrement, sans cassure nette. Pour départager les valeurs de K, on calcule aussi le **score de silhouette** (de -1 à 1 : plus il est haut, mieux les groupes sont séparés), sur un échantillon de 8 000 plateaux pour limiter le temps de calcul.
+""")
+code("""
+from sklearn.metrics import silhouette_score
+Bs = B.sample(8000, random_state=0)
+sil = {k: silhouette_score(Bs, KMeans(n_clusters=k, n_init=5, random_state=42).fit(B).predict(Bs))
+       for k in range(4, 13)}
+pd.Series(sil, name="silhouette").rename_axis("K").round(3)
+""")
+md("""
+Le score de silhouette augmente avec K mais reste **faible (0,13 à 0,27)** : les compositions partagent beaucoup d'unités, donc les groupes se chevauchent et il n'existe pas de « bon » K naturel. Ni le coude ni la silhouette ne donnent de cassure : nous gardons **K = 8**, un compromis entre des groupes bien séparés et un nombre de compositions qu'un joueur peut lire.
+""")
 code("""
 K = 8
 km = KMeans(n_clusters=K, n_init=10, random_state=42).fit(B)
@@ -362,7 +386,20 @@ md("""
 - **Gradient Boosting est retenu.** Il fait la plus petite erreur : il se trompe en moyenne d'environ 1 place, contre 2 places pour la référence. Une fois les prédictions classées dans chaque partie, il trouve la place exacte 43 % du temps, et le top 4 dans 86 % des cas.
 - **Le Random Forest surapprend** : son R² passe de 0,80 sur le train à 0,65 sur le test. Il est plus complexe que la régression linéaire mais à peine meilleur.
 - **La régression linéaire** fait presque aussi bien (MAE de 1,13) sans aucun surapprentissage, et reste la plus facile à expliquer. Ses prédictions peuvent cependant sortir de l'intervalle 1 à 8 (de -5 à 13), ce qui n'a pas de sens pour une place.
+- **Le modèle le plus complexe est-il le meilleur ?** Pas de beaucoup : le Gradient Boosting ne gagne que 0,12 place de MAE sur la régression linéaire. Pour un site qui affiche une place attendue, ce gain vaut le coup. Pour un coach qui doit expliquer *pourquoi* un plateau est bon, la régression linéaire, plus lisible, reste une bonne alternative.
 - **Effet de la survie :** sans `level` ni `game_length_s`, la MAE passe seulement de 1,01 à 1,05. L'essentiel de la performance vient donc bien de la **composition du plateau**, et pas seulement du temps passé en vie.
+- **Places difficiles :** le modèle reconnaît bien les 1res et 8es places, moins bien les places du milieu (3 à 6), mais se trompe rarement de plus d'une place.
+
+## KPI métier : ce que les chiffres veulent dire
+
+| KPI technique | Traduction métier |
+|---|---|
+| MAE de 1,01 contre 2,00 pour la référence | Un site de statistiques peut estimer la place d'un plateau **deux fois plus précisément** qu'en supposant une place moyenne. |
+| 86,5 % de top 4 bien prédits (hasard : 50 %) | Sur 100 plateaux, le modèle dit correctement si le joueur gagne ou perd des points de classement dans environ **87 cas**. |
+| Riftbeast : 54,0 % de top 4 ; Flora Fatalis / Summoner : 45,4 % | Sur 100 parties, la meilleure composition donne environ **9 top 4 de plus** que la pire, donc 9 parties de plus où le joueur gagne des points. |
+| Place moyenne : 4,71 sans unité 3 étoiles, 3,23 avec 6 | Les joueurs qui finissent avec 6 unités 3 étoiles terminent en moyenne **1,5 place plus haut**. |
+
+*Ces écarts sont des associations observées, pas des effets causaux garantis : un joueur qui réussit déjà sa partie a aussi plus de chances d'obtenir des unités 3 étoiles.*
 
 ## Ce qui fait une bonne place (interprétation métier)
 

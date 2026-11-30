@@ -1,7 +1,22 @@
-# Fiche Projet 1 : Lancement & Cadrage
+# TFT Placement Predictor
 
-**Module :** Data Mining B3 (2025-2026)
+**Projet fil rouge Data Mining B3 (2025-2026)**
 **Groupe :** Talulah Charles · Kevin Nguyen · Philippe Peng · Rémi Paillaud-Iwabuchi
+
+**Livrables :** le notebook [`TFT_Data_Mining.ipynb`](TFT_Data_Mining.ipynb) (exécutable sur Colab) et la présentation orale.
+
+## Répartition des rôles
+
+| Rôle | Responsable |
+|---|---|
+| Collecte des données (API Riot) | Rémi |
+| Exploration et nettoyage (Phase II) | Talulah, Philippe |
+| Modélisation et évaluation (Phase III) | Kevin, Rémi |
+| Interprétation métier et soutenance | Tout le groupe |
+
+---
+
+# Fiche projet (Phase I : lancement et cadrage)
 
 ---
 
@@ -11,9 +26,10 @@
 
 ## Lien vers le dataset
 
+- **Fichier :** [`Dataset/tft_dataset_clean.csv`](Dataset/tft_dataset_clean.csv), publié dans ce dépôt.
 - **Source :** API publique de Riot Games (TFT-MATCH-V1 et TFT-LEAGUE-V1) : <https://developer.riotgames.com/apis>
-- **Collecte :** parties classées (queue 1100) des joueurs **Grandmaster et Challenger** des serveurs **EUW et NA** sur les dernières 24 h, puis des joueurs **Master** dans un second temps.
-- **Fichier de travail :** `tft_dataset_clean.csv`, où chaque ligne correspond à un joueur dans une partie (8 lignes par partie). Il contient **4 182 parties classées, soit 33 456 lignes et 115 colonnes** (19 336 lignes EUW et 14 120 NA, parties jouées entre le 11/11/2026 à 00h34 et le 12/11/2026 à 00h34, heure de Paris). Le fichier est sous la limite de **50 000 lignes**. Si nous ajoutons des données plus tard, le script tirera au hasard jusqu'à 6 250 parties complètes, en gardant toujours les 8 joueurs d'une même partie.
+- **Collecte :** parties classées (queue 1100) des joueurs **Grandmaster et Challenger** des serveurs **EUW et NA** et **Master** sur 24 h, ainsi que leurs adversaires.
+- **Fichier de travail :** `Dataset/tft_dataset_clean.csv`, où chaque ligne correspond à un joueur dans une partie (8 lignes par partie). Il contient **4 182 parties classées, soit 33 456 lignes et 115 colonnes** (19 336 lignes EUW et 14 120 NA, parties jouées entre le 11/11/2026 à 00h34 et le 12/11/2026 à 00h34, heure de Paris). Le fichier est sous la limite de **50 000 lignes**. Si nous ajoutons des données plus tard, le script tirera au hasard jusqu'à 6 250 parties complètes, en gardant toujours les 8 joueurs d'une même partie.
 - **Répartition des rangs :** 1 116 lignes Challenger, 3 324 Grandmaster, 18 543 Master et 10 473 adversaires dont le rang est inférieur à Master ou inconnu. Les données brutes complètes sont conservées à part dans `tft_dataset_participants.csv` et `data/raw/`.
 - **Scripts :** `fetch_matches.py` (collecte via l'API) et `build_dataset.py` (mise à plat en tableau et nettoyage).
 
@@ -26,7 +42,6 @@
 | Suppression des unités et traits rares (présents sur moins de 1 % des plateaux) | Ces colonnes sont presque toujours à 0 et ajoutent surtout du bruit. |
 | Suppression des colonnes constantes (`game_version`, `set_number`…) | Elles n'apportent aucune information au modèle. |
 | Valeurs manquantes conservées volontairement | `league_points` est vide pour les adversaires dont le rang n'est pas connu. Nous traiterons ces valeurs dans le notebook (imputation ou indicateur). |
-- _À compléter : lien Kaggle si le dataset y est publié._
 
 ## Problème métier
 
@@ -49,9 +64,25 @@ Nous cherchons à **comprendre et prédire la place finale d'un joueur (de 1 à 
 **Régression** : prédire `placement` (de 1 à 8). Modèles envisagés :
 
 1. **Régression linéaire** (ou Ridge) comme référence interprétable,
-2. **Random Forest Regressor** et **Gradient Boosting** (XGBoost ou LightGBM), comparés sur la **MAE**, la **RMSE** et le **R²**.
+2. **Random Forest Regressor** et **Gradient Boosting** (`HistGradientBoostingRegressor` de scikit-learn), comparés sur la **MAE**, la **RMSE** et le **R²**.
 
-En complément, nous ferons du **clustering** (K-Means sur les colonnes unités/traits) pour retrouver automatiquement les grandes compositions jouées (« méta ») et comparer leur place moyenne.
+En complément, nous ferons du **clustering** (K-Means sur la présence de chaque unité) pour retrouver automatiquement les grandes compositions jouées (« méta ») et comparer leur place moyenne.
+
+---
+
+# Résultats (Phases II et III)
+
+| Modèle | MAE test | R² test | Place exacte | Top 4 bien prédit |
+|---|---|---|---|---|
+| Référence (prédit toujours 4,5) | 2,00 | 0,00 | 12,5 % (hasard) | 50 % (hasard) |
+| Régression linéaire | 1,13 | 0,62 | 40,0 % | 85,0 % |
+| Random Forest | 1,09 | 0,65 | 40,5 % | 84,3 % |
+| **Gradient Boosting (retenu)** | **1,01** | **0,68** | **43,5 %** | **86,5 %** |
+
+- Séparation train 70 % / test 30 % **par partie**, pour que les 8 joueurs d'une partie restent du même côté.
+- Le niveau, le nombre d'unités 3 étoiles et le nombre d'objets expliquent l'essentiel de la place.
+- Clustering K-Means (K = 8) : la composition Riftbeast a la meilleure place moyenne (4,26, 54 % de top 4), Flora Fatalis / Summoner la pire (4,77, 45 %).
+- Conclusion métier, KPI et limites : dernière partie du notebook.
 
 ---
 
