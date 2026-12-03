@@ -96,5 +96,6 @@ En complément, nous ferons du **clustering** (K-Means sur la présence de chaqu
 | `fetch_matches.py` | Collecte des parties via l'API Riot (clé dans un fichier `.env`, non versionné). |
 | `build_dataset.py` | Transforme les parties brutes en tableau et produit le fichier nettoyé. |
 | `make_notebook.py` | Régénère `TFT_Data_Mining.ipynb`. |
+| `SOUTENANCE.md` | Plan de la soutenance de 10 minutes : les 16 slides du PowerPoint, qui parle, durées, questions probables. |
 
 Les données brutes (`data/`) et les fichiers complets non anonymisés ne sont pas publiés dans le dépôt.
